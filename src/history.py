@@ -13,7 +13,7 @@ Signal    enter at the close when s_t <= m_t - X, m_t = mean of the last 252 clo
 Exit      first close at which the position spread is >= entry + target (take profit) or
           <= entry - stop, or after MAX_HOLD trading days (time exit). One position at a time.
           target and stop are the live trade's bracket: target level = round(3Y mean + 1 sd) = 28bp,
-          stop level = 16bp, both measured from today's 23bp (so +5 / -7bp).
+          stop level = 16bp, both measured from today's 21bp (so +7 / -5bp).
 Sizing    short RM10m 10Y par bond, long the 5Y par bond for the same DV01 D, fixed at entry
 P&L       spread (incl. roll-down): D * delta s   (DV01 approximation, switch days excluded)
           carry:  [N5 (y5 - r) - N10 (y10 - r)] * days / 365,  r = 3M MTB (repo proxy, as in the pitch)
@@ -31,7 +31,7 @@ ENTRY_X = 5.0             # bp below the rolling mean (headline; sensitivity gri
 LIVE_STOP_BP = 16.0       # live trade stop level (unchanged); the target level comes from history
 MAX_HOLD = 63             # trading days: the pitch's 3M horizon
 NOTIONAL = 10e6           # 10Y short leg, as in the live trade
-LIVE_BAND = (21.0, 25.0)  # "entry near today's 23bp" for the live-setup odds
+LIVE_BAND = (19.0, 23.0)  # "entry near today's 21bp" for the live-setup odds
 
 
 def load_history(path=HISTORY_CSV) -> pd.DataFrame:

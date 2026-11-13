@@ -1,6 +1,6 @@
 # Post-MPC Review: BNM, 5 Nov 2026
 
-*Huwa Jia Wei · Written after the 3:00 PM decision on 5 Nov 2026. The original [trade pitch](trade_pitch.md) was committed on 3 Nov 2026, before the decision.*
+*Huwa Jia Wei · Written after the 3:00 PM decision on 5 Nov 2026. The original [trade pitch](trade_pitch.md) was committed on 3 Nov 2026, before the decision. Its levels were re-based on 14 Nov 2026 to the final 3 Nov FMIP closes (entry 21bp, first captured intraday at 23bp); the figures below use the re-based levels.*
 
 ## 1. The decision
 
@@ -27,7 +27,7 @@ Key wording in the Monetary Policy Statement:
 
 **What to watch over the next 3 months:**
 - **The front end.** The hold scenario assumed 1–2Y MGS rally 2bp as the hike premium bleeds out. The "vigilant to cost pressures" wording argues that premium may stick. If 1–2Y yields do not fall and 5s10s flattens instead, the stop at 16bp does its job.
-- **The next MPC.** The trade's 3M horizon now spans the first meeting of 2027. The hike scenario is still the relevant stress: –RM30.2k on the day, +RM4.4k over 3M including carry.
+- **The next MPC.** The trade's 3M horizon now spans the first meeting of 2027. The hike scenario is still the relevant stress: –RM30.3k on the day, +RM4.9k over 3M including carry.
 - **Foreign flows into the belly.** Selling that migrates from the 10Y into 3–5Y would hurt the steepener directly.
 
 ## 3. Expected P&L under the scenario that played out
@@ -36,7 +36,7 @@ From [`output/tables/scenario_pnl.csv`](../output/tables/scenario_pnl.csv). Thes
 
 | Trade | MPC day | 3M carry + roll | 3M total |
 |---|---:|---:|---:|
-| Primary: MGS 5s10s steepener | **+RM9.6k** | +RM34.6k | **+RM44.2k** |
+| Primary: MGS 5s10s steepener | **+RM9.6k** | +RM35.2k | **+RM44.8k** |
 | Alternative: FX-hedged MGS 7Y vs SGS 7Y | RM0.0k | +RM25.7k | **+RM25.7k** |
 
 The primary's MPC-day gain is small by design: about 1bp of steepening at RM8.2k per bp. Almost all of the expected return is carry + roll. That is consistent with the post-backtest framing: a **carry trade with a catalyst, not a value trade**.

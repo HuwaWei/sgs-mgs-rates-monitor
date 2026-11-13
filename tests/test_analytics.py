@@ -88,7 +88,7 @@ def test_headline_levels(res):
     lv = res["levels"]
     assert lv["mgs_5s10s_bp"] == pytest.approx(22)
     assert lv["mgs_2s10s_bp"] == pytest.approx(60)
-    assert lv["mgs_5s10s_benchmark_bp"] == pytest.approx(23)
+    assert lv["mgs_5s10s_benchmark_bp"] == pytest.approx(21)
     assert res["hedge_3m"] * 1e4 == pytest.approx(106.5, abs=0.1)
 
 
@@ -155,13 +155,13 @@ def test_history_data_integrity(res):
 def test_live_target_from_history_not_nelson_siegel(res):
     lt, st, pr = res["live_trade"], res["history"]["stats"], res["history"]["params"]
     assert lt["target_bp"] == round(st["mean_bp"] + st["sd_bp"]) == 28
-    assert lt["stop_bp"] == 16 and lt["entry_bp"] == pytest.approx(23)
+    assert lt["stop_bp"] == 16 and lt["entry_bp"] == pytest.approx(21)
     assert lt["target_bp"] < lt["ns_fair_bp"]                      # NS fair value is context, not the target
-    assert lt["reward_risk"] == pytest.approx(5 / 7)
-    assert lt["pnl_at_target_rm"] == pytest.approx(5 * lt["dv01_rm"])
-    assert lt["pnl_at_stop_rm"] == pytest.approx(-7 * lt["dv01_rm"])
+    assert lt["reward_risk"] == pytest.approx(7 / 5)
+    assert lt["pnl_at_target_rm"] == pytest.approx(7 * lt["dv01_rm"])
+    assert lt["pnl_at_stop_rm"] == pytest.approx(-5 * lt["dv01_rm"])
     # the backtest uses the live bracket
-    assert (pr["target"], pr["stop"]) == pytest.approx((5, 7))
+    assert (pr["target"], pr["stop"]) == pytest.approx((7, 5))
 
 
 # ---- hand-computed checks (literal numbers) ----

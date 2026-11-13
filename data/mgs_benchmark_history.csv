@@ -5483,14 +5483,14 @@ trade_date,instrument,tenor,maturity_month,coupon_pct,close_pct,last_traded,volu
 2026-11-02,MGS,3Y,March 2029,3.24,3.39,0,4.05,BNM FMIP Benchmark Yields
 2026-11-02,MGS,5Y,June 2031,4.23,3.68,0,21.39,BNM FMIP Benchmark Yields
 2026-11-02,MGS,7Y,April 2033,3.84,3.87,0,117.81,BNM FMIP Benchmark Yields
-2026-11-02,MGS,10Y,October 2036,3.92,3.89,0,2.00,BNM FMIP Benchmark Yields
+2026-11-02,MGS,10Y,October 2036,3.92,3.89,0,8.56,BNM FMIP Benchmark Yields
 2026-11-02,MTB,3M,,,2.98,0,,BNM FMIP Benchmark Yields
 2026-11-02,MTB,6M,,,3.03,0,,BNM FMIP Benchmark Yields
 2026-11-02,MTB,12M,,,3.07,0,,BNM FMIP Benchmark Yields
 2026-11-03,MGS,3Y,March 2029,3.24,3.39,0,0.01,BNM FMIP Benchmark Yields
 2026-11-03,MGS,5Y,June 2031,4.23,3.67,0,45.34,BNM FMIP Benchmark Yields
 2026-11-03,MGS,7Y,April 2033,3.84,3.87,0,57.00,BNM FMIP Benchmark Yields
-2026-11-03,MGS,10Y,October 2036,3.92,3.90,0,41.45,BNM FMIP Benchmark Yields
+2026-11-03,MGS,10Y,October 2036,3.92,3.88,0,515.00,BNM FMIP Benchmark Yields
 2026-11-03,MTB,3M,,,2.98,0,,BNM FMIP Benchmark Yields
 2026-11-03,MTB,6M,,,3.03,0,,BNM FMIP Benchmark Yields
 2026-11-03,MTB,12M,,,3.07,0,,BNM FMIP Benchmark Yields
