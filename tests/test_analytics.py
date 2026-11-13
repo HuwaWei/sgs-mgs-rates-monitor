@@ -201,3 +201,19 @@ def test_same_date_check_moves_spreads_by_a_few_bp(res):
     assert ((s.spread_diff_bp >= 1.99) & (s.spread_diff_bp <= 4.01)).all()
     assert s.spread_same_date_bp[7] == pytest.approx(179.6, abs=0.05)         # 3.88 - (2.00 + 0.4 x 0.21)
     assert s.hedged_pickup_same_date_bp[7] == pytest.approx(72.1, abs=0.1)   # less (2.98 - 1.90) / 1.00475
+
+
+def test_post_mpc_mark_to_market(res):
+    from src.post_mpc import run_post_mpc
+    m = run_post_mpc(res).set_index("date")
+    dv01 = res["live_trade"]["dv01_rm"]
+    # Entry date: no move, no carry.
+    assert m.loc["2026-11-03", ["primary_total", "alt_mgs7_leg"]].abs().max() < 1e-6
+    # 5 Nov: 5Y -5bp (long), 10Y -4bp (short) -> about +1bp of steepening x DV01, plus convexity.
+    r = m.loc["2026-11-05"]
+    assert r.mgs_5s10s_bp == pytest.approx(22)
+    assert r.primary_5y_leg == pytest.approx(5 * dv01, rel=0.01)
+    assert r.primary_10y_leg == pytest.approx(-4 * dv01, rel=0.01)
+    assert r.primary_5y_leg + r.primary_10y_leg == pytest.approx(1 * dv01, rel=0.05)
+    # 6 Nov: 5s10s 19bp, 2bp flatter than entry -> a loss, but above the 16bp stop.
+    assert m.loc["2026-11-06", "mgs_5s10s_bp"] == pytest.approx(19) and m.loc["2026-11-06", "primary_total"] < 0

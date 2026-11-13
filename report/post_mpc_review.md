@@ -41,7 +41,18 @@ From [`output/tables/scenario_pnl.csv`](../output/tables/scenario_pnl.csv). Thes
 
 The primary's MPC-day gain is small by design: about 1bp of steepening at RM8.2k per bp. Almost all of the expected return is carry + roll. That is consistent with the post-backtest framing: a **carry trade with a catalyst, not a value trade**.
 
-**Mark-to-market:** realised P&L uses the **5 Nov 2026 BNM FMIP closing yields** for MGS 4.232% 6/31 and MGS 3.92% 10/36, and the MGS 7Y and SGS 7Y levels. It will be added here once the close is published.
+**Realised mark-to-market** (added 14 Nov 2026, from [`output/tables/post_mpc_mtm.csv`](../output/tables/post_mpc_mtm.csv)). Full revaluation at BNM FMIP and MAS closing yields ([`data/post_mpc_closes.csv`](../data/post_mpc_closes.csv)), plus carry accrued since 3 Nov:
+
+| Close | MGS 5Y / 10Y, % | 5s10s | Primary | Alternative |
+|---|---|---:|---:|---:|
+| 3 Nov (entry) | 3.67 / 3.88 | 21bp | – | –RM19.2k |
+| 4 Nov | 3.63 / 3.86 | 23bp | +RM16.6k | +RM3.0k |
+| **5 Nov (MPC)** | 3.62 / 3.84 | 22bp | **+RM8.5k** | **–RM0.5k** |
+| 6 Nov | 3.63 / 3.82 | 19bp | –RM16.2k | –RM31.2k |
+
+- **Primary: the MPC day matched the hold scenario, the day after did not.** At the 5 Nov close the steepener was up RM8.5k (5Y –5bp, 10Y –4bp), against the scenario's +RM9.6k. But the scenario had the 10Y selling off 1bp and the belly unchanged; what happened was a rally across the curve. On 6 Nov the 10Y rallied a further 2bp while the 5Y gave back 1bp, 5s10s closed at 19bp and the trade was down RM16.2k. That is 2bp flatter than entry and 3bp above the 16bp stop, so the rule still says hold.
+- **Alternative: flat on the MPC day, hurt by SGS.** The MGS 7Y benchmark rallied 10bp by 6 Nov (+RM61.0k), but SGS 7Y fell from 2.11% to 1.97% (–RM93.7k on the short). The spread was about 181bp on 6 Nov, inside the 187bp stop. Of the loss, RM19.2k comes from the SGS rally between 30 Oct (the pitch's SGS date) and 3 Nov, before the trade could have been put on.
+- **Method notes.** The alternative's MGS leg is the pitch's par 7Y bond moved by the change in the FMIP 7Y benchmark; SGS 7Y is interpolated between the 5Y and 10Y benchmarks; the hedge is marked to the change in the 3M bill differential. Three days is too short to judge a 3M carry trade.
 
 ## 4. What I got right, what I would change
 

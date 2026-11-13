@@ -6,6 +6,7 @@ import pandas as pd
 from .analysis import run
 from .charts import make_all
 from .data import ROOT
+from .post_mpc import run_post_mpc
 
 OUT = ROOT / "output"
 
@@ -46,6 +47,9 @@ def main():
     summary["history_5s10s"] = json.loads(json.dumps(hist, default=float), parse_float=lambda x: round(float(x), 3))
     summary["live_trade"] = {k: round(v, 2) for k, v in res["live_trade"].items()}
     summary["expected_pnl_rm"] = res["expected_pnl"].round(0).to_dict("index")
+    mtm = run_post_mpc(res)
+    mtm.round(2).to_csv(tab / "post_mpc_mtm.csv", index=False)
+    summary["post_mpc_mtm_rm"] = mtm.set_index("date")[["mgs_5s10s_bp", "primary_total", "alt_total"]].round(0).to_dict("index")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
     make_all(res, OUT)
     pd.set_option("display.width", 160)

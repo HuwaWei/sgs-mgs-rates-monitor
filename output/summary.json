@@ -222,5 +222,27 @@
       "mpc_day": -4927.0,
       "total_3m": 20761.0
     }
+  },
+  "post_mpc_mtm_rm": {
+    "2026-11-03": {
+      "mgs_5s10s_bp": 21.0,
+      "primary_total": 0.0,
+      "alt_total": -19196.0
+    },
+    "2026-11-04": {
+      "mgs_5s10s_bp": 23.0,
+      "primary_total": 16623.0,
+      "alt_total": 2958.0
+    },
+    "2026-11-05": {
+      "mgs_5s10s_bp": 22.0,
+      "primary_total": 8482.0,
+      "alt_total": -496.0
+    },
+    "2026-11-06": {
+      "mgs_5s10s_bp": 19.0,
+      "primary_total": -16205.0,
+      "alt_total": -31150.0
+    }
   }
 }

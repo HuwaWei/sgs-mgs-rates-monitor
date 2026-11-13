@@ -154,7 +154,8 @@ SGS–MGS spreads at matched tenors, with the FX-hedged pickup for an SGD invest
 **BNM held the OPR at 2.75%, the pitch's hold scenario (70%).** The statement called the stance "consistent with the outlook of continued price stability". It also said inflation is "expected to edge higher" in 2027 and that the MPC "will remain vigilant to cost pressures and domestic demand conditions", which makes it a hold with a mild hawkish tilt.
 
 - **Both trades: hold.** No stop or guidance trigger was hit. Steepener levels stay 21 / 28 / 16bp; don't add, since hike risk has moved to the first meetings of 2027.
-- **Expected P&L (hold scenario):** primary +RM9.6k on the day, **+RM44.8k over 3M**; alternative +RM25.7k over 3M. Mark-to-market against the 5 Nov FMIP close will be added once published.
+- **Expected P&L (hold scenario):** primary +RM9.6k on the day, **+RM44.8k over 3M**; alternative +RM25.7k over 3M. These are the pitch's scenario estimates, not realised P&L.
+- **Realised mark-to-market** ([`output/tables/post_mpc_mtm.csv`](output/tables/post_mpc_mtm.csv)): primary **+RM8.5k** at the 5 Nov close (5s10s 22bp), then –RM16.2k on 6 Nov as the 10Y rallied and 5s10s closed at 19bp, still above the 16bp stop. Alternative –RM0.5k on 5 Nov and –RM31.2k on 6 Nov, because SGS 7Y rallied more than MGS 7Y.
 - **Lesson:** one "hold" scenario was too coarse. A hawkish hold keeps the front-end hike premium in place and shrinks the MPC-day gain.
 
 Full review: **[report/post_mpc_review.md](report/post_mpc_review.md)**. The pitch above was committed on 3 Nov 2026, before the decision.
@@ -254,7 +255,7 @@ python3 scripts/fetch_fmip_history.py --start 2023-11-01 --end 2026-11-03
 ```
 
 Layout:
-- `data/`: market snapshot, scenario assumptions, daily FMIP benchmark history, the AsianBondsOnline cross-check and the same-date SGS check
+- `data/`: market snapshot, scenario assumptions, daily FMIP benchmark history, the AsianBondsOnline cross-check and the same-date SGS check, and the post-MPC closes
 - `scripts/fetch_fmip_history.py`: rebuilds the history file from FMIP (resumable, one request per weekday)
 - `src/`: analytics
   - `curves`: bootstrap, Nelson-Siegel
@@ -263,8 +264,9 @@ Layout:
   - `rv`: cross-market and credit
   - `trades`: sizing and scenarios
   - `history`: 5s10s statistics, AR(1), backtest
+  - `post_mpc`: realised mark-to-market after the decision
   - `charts`
-- `tests/`: 23 unit and regression tests, including bond price, duration, convexity, bootstrap and forward rates against hand-computed values
+- `tests/`: 24 unit and regression tests, including bond price, duration, convexity, bootstrap and forward rates against hand-computed values
 - `report/`: trade pitch and rates note (Markdown and PDF)
 - `output/`: figures and tables
 
