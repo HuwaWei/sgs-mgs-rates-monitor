@@ -1,97 +1,14 @@
 # SGD vs MYR Rates: Positioning into the 5 Nov 2026 BNM MPC
 
-Relative-value research on the Malaysian (MGS) and Singapore (SGS) government bond curves ahead of Bank Negara Malaysia's 5 Nov 2026 policy meeting. It covers curve construction, carry and roll-down, FX-hedged cross-market value and MPC scenario P&L, all reproducible in Python.
+**Problem.** Ahead of Bank Negara Malaysia's 5 Nov 2026 policy meeting, where is value on the Malaysian (MGS) curve and against Singapore (SGS), and which trade is paid to wait for the decision?
 
-## Post-MPC update (5 Nov 2026)
+**Answer.** A DV01-neutral MGS 5s10s steepener (entry 23bp, target 28bp, stop 16bp, +4.2bp of 3M carry and roll), with an FX-hedged MGS 7Y versus SGS 7Y switch (+70bp) as the alternative. Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 30 Oct 2026 (MAS).
 
-**BNM held the OPR at 2.75%, the pitch's hold scenario (70%).** The statement called the stance "consistent with the outlook of continued price stability". It also said inflation is "expected to edge higher" in 2027 and that the MPC "will remain vigilant to cost pressures and domestic demand conditions", which makes it a hold with a mild hawkish tilt.
+## Methodology
 
-- **Both trades: hold.** No stop or guidance trigger was hit. Steepener levels stay 23 / 28 / 16bp; don't add, since hike risk has moved to the first meetings of 2027.
-- **Expected P&L (hold scenario):** primary +RM9.6k on the day, **+RM44.2k over 3M**; alternative +RM25.7k over 3M. Mark-to-market against the 5 Nov FMIP close will be added once published.
-- **Lesson:** one "hold" scenario was too coarse. A hawkish hold keeps the front-end hike premium in place and shrinks the MPC-day gain.
+### Conventions and interpolation
 
-Full review: **[report/post_mpc_review.md](report/post_mpc_review.md)**. The pitch below was committed on 3 Nov 2026, before the decision.
-
-## Summary
-
-*Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 30 Oct 2026 (MAS).*
-
-1. **View:** BNM holds OPR at 2.75% (70%; UOB calls a hike, which we weight at 25%). The pressure on MGS is external (Fed, UST 10Y ~4.9%, foreign selling) and lands on the 10Y, the richest point on the curve (–9.2bp to Nelson-Siegel).
-2. **Primary trade:** MGS 5s10s steepener on the FMIP benchmarks, DV01-neutral: buy RM19.1m MGS 4.232% 6/31, sell RM10m MGS 3.92% 10/36 (RM8,223/bp per leg). It is a **carry trade with an MPC / foreign-flow catalyst**, not a value trade.
-   - **Entry 23bp, target 28bp, stop 16bp.** The target is the 3Y mean + 1 sd of 5s10s.
-   - Risk 7bp (–RM57.6k) to make 5bp (+RM41.1k).
-3. **Paid to wait:** +RM34.6k of 3M carry + roll (+4.2bp). P&L on the MPC day: hold +RM9.6k, +25bp –RM30.2k, –25bp +RM64.8k. Over 3M the trade is positive in all three scenarios.
-4. **Alternative trade:** a cash-neutral SGD real-money switch from SGS 7Y into FX-hedged MGS 7Y, for a **+70bp hedged pickup** at matched tenor (2.82% vs 2.11%) and +RM25.7k of 3M carry + roll per RM10m.
-5. **History check (3Y of daily FMIP closes):** 5s10s reverts to ~23.5bp (sd 4.4bp), so today's 23bp is not cheap (z = –0.1). The Nelson-Siegel fair value of 33.5bp is not supported as a target. The 28bp target is: from comparable entries, it was reached before the 16bp stop in 64% of 3M windows (stop first in 19%).
-6. **Wrong if:** BNM opens the door to hikes, foreign selling migrates into the belly, or 5s10s breaks 16bp with OPR unchanged.
-
-## Reports
-
-- **[One-page trade pitch (PDF)](report/trade_pitch.pdf)** ([Markdown source](report/trade_pitch.md))
-- **[Rates strategy note, 3 pages (PDF)](report/rates_note.pdf)** ([Markdown source](report/rates_note.md))
-- Charts and tables: [`output/`](output/)
-
-![MGS and SGS rich/cheap to Nelson-Siegel fits](output/fig2_rich_cheap.png)
-
-*MGS 10Y is the richest point on the curve (–9.2bp) and the 5–7Y belly the cheapest. This supports the steepener's direction. The target comes from history, not from the fit (see below).*
-
-## Does history support the trade?
-
-**Yes, as a carry trade with a catalyst, not as a value trade. History rejects the 33.5bp Nelson-Siegel fair value as a target, so we set the target at 28bp (3Y mean + 1 sd).**
-
-![MGS 5s10s history and steepener backtest](output/fig7_history.png)
-
-*Daily FMIP benchmark closes, 1 Nov 2023 to 3 Nov 2026 (736 trading days).*
-
-- **No dislocation:** today's 23bp equals the 3Y mean (23.4bp, sd 4.4bp, z = –0.1) and the 1Y mean (22.6bp, z = +0.1).
-- **Fast mean reversion, to ~23.5bp:** AR(1) gives $\phi$ = 0.89 and a half-life of 6 trading days. The Dickey-Fuller t-statistic of –6.5 rejects a unit root.
-  - The spread reverts to its long-run mean of 23.5bp, not to the 33.5bp Nelson-Siegel fair value, which it reached on only 3.7% of days.
-  - On this evidence, the 10Y's richness to the fit is the normal shape of the curve. We keep the fit as context for the direction (rich 10Y, cheap belly) but not as the target. We cannot test the fit itself without a history of the full curve.
-- **The target and stop come from the distribution:**
-  - The target, 28bp, is $\bar s + \hat\sigma_s$; 5s10s was at or above it on 18% of days.
-  - The stop, 16bp, is unchanged; 5s10s was at or below it on 3.7% of days.
-  - Risk/reward is 5bp to make for 7bp to risk (0.71x), so the trade needs a hit rate of 58% before carry. The 3M carry + roll (+4.2bp, +RM34.6k) is worth 84% of the move to target. That is why we call it a carry trade.
-- **The live bracket on history:** we entered on every day with 5s10s between 21 and 25bp (269 overlapping cases), with exits at +5bp / –7bp from entry (the 23 / 28 / 16bp bracket) or after 3M.
-  - Target hit first: **64%**. Stop hit first: 19%. Time exit: 17%.
-  - Average time to exit: 29 trading days. Average move: +1.9bp before carry.
-- **Rules-based backtest:** enter when 5s10s is 5bp below its rolling 1Y mean, with the same +5 / –7bp bracket and a 63-day limit.
-  - 11 closed trades, 10 winners (**91% hit rate**). Average **+RM34.2k** (+4.1bp), of which carry is +RM1.0k.
-  - Average holding period: 12 trading days. Exits: 10 at target, 1 at the stop, 0 at the time limit.
-  - **Max drawdown: –RM89.9k** (6 May to 12 Jun 2026). A stop-out (–RM56.7k) was followed by a re-entry that dipped further before it hit target.
-  - The rule does **not** fire today: the entry line is 17.6bp.
-  - Sensitivity, entering at the 1Y mean: 13 trades, 77% hit rate, average +RM28.2k, max drawdown –RM89.8k.
-- **Caveat:** the 28bp target is fitted to the same 3Y history it is tested on, so these odds are in-sample and flatter the bracket.
-
----
-
-## Method
-
-### Data
-
-The curve data is a single-date snapshot in [`data/market_snapshot.csv`](data/market_snapshot.csv), with the source and as-of date on every row. The 5s10s history is daily; see the last two rows of the table.
-
-| Series | Source | As of |
-|---|---|---|
-| MGS par yields, 1–30Y | BNM FMIP YTM matrix | 3 Nov 2026 |
-| MGS benchmark bonds: 4.232% 30.06.2031, 3.92% 31.10.2036 ([`data/benchmarks.csv`](data/benchmarks.csv)) | BNM FMIP benchmark yields (closing); BNM auction results | 3 Nov 2026 |
-| MYR AAA corporate yields, 3/5/7/10/15Y | BNM FMIP YTM matrix | 3 Nov 2026 |
-| MY T-bills (3M, 6M, 12M buckets) | BNM FMIP short-term bills, last traded | 3 Nov 2026 |
-| OPR, MYOR | BNM Monetary Policy Statement (3 Sep 2026); BNM FMIP | 3 Nov / 2 Nov 2026 |
-| USD/MYR | BNM KL USD/MYR reference rate | 3 Nov 2026 |
-| SGS benchmark yields, 6M–50Y | MAS Daily SGS Prices (closing yields) | 30 Oct 2026 |
-| S$NEER slope | Market estimate (MAS does not publish the slope) | 14 Oct 2026 MPS |
-| UST 10Y (commentary only) | US Treasury daily par yield curve | 2–3 Nov 2026 |
-| Foreign flows into Malaysian government bonds | Kenanga Research via Business Today | week to 23 Oct 2026 |
-| **History:** MGS 3/5/7/10Y benchmark closing yields (with bond maturity and a "last traded" flag) and MTB 3M/6M/12M, daily ([`data/mgs_benchmark_history.csv`](data/mgs_benchmark_history.csv)) | [BNM FMIP Benchmark Yields](https://financialmarkets.bnm.gov.my/benchmark-yields), one page per date (`?date=YYYY-MM-DD`), via [`scripts/fetch_fmip_history.py`](scripts/fetch_fmip_history.py) | 1 Nov 2023 – 3 Nov 2026 |
-| History cross-check: MGS 5Y and 10Y yields ([`data/abo_crosscheck.csv`](data/abo_crosscheck.csv)) | [AsianBondsOnline (ADB)](https://asianbondsonline.adb.org/economy/?economy=MY) Malaysia yield curve | 31 Dec 2025, 30 Oct and 2 Nov 2026 |
-
-The history file has 785 weekdays. We drop the 49 market holidays, where FMIP repeats the previous print for every benchmark, which leaves 736 trading days. On the remaining days, a benchmark that did not trade is flagged as "last traded": 25 days for the 5Y and 15 for the 10Y. AsianBondsOnline publishes only curve snapshots, not a downloadable daily series, so it is a spot check rather than a second history. Its constant-maturity 5s10s is 1–2bp above the FMIP benchmark spread on all three dates (25.2 vs 23.0bp, 21.9 vs 21.0bp, 22.0 vs 21.0bp).
-
-Policy context: BNM MPS (9 Jul and 3 Sep 2026), MAS MPS (Apr, Jul and Oct 2026), FOMC statements (16 Sep and 28 Oct 2026), and house views for the 5 Nov MPC ([The Edge, 3 Nov 2026](https://theedgemalaysia.com/node/824126)).
-
-### Conventions
-
-Curve analytics treat each tenor as a semi-annual par bond at the snapshot yield (MGS and SGS both pay semi-annually). The primary trade is priced on the actual benchmark bonds (coupon, maturity and closing yield), with an Actual/365 year fraction to maturity.
+Par yields between quoted tenors are linearly interpolated, with flat extrapolation outside the quoted range; every spread compares the two curves at the same tenor. Curve analytics treat each tenor as a semi-annual par bond at the snapshot yield (MGS and SGS both pay semi-annually). The primary trade is priced on the actual benchmark bonds (coupon, maturity and closing yield), with an Actual/365 year fraction to maturity.
 - Bond yields and zeros are semi-annually compounded.
 - Time is in idealised year fractions, with coupons exactly 0.5Y apart, rather than the Actual/Actual day count of the real bonds.
 - Carry, funding and the CIP hedge use simple (money-market) interest on bill yields as quoted.
@@ -170,6 +87,78 @@ $$\text{P\&L}_t = D\,\Delta\tilde s_t + \left[N_5\,(y^{5Y}_{t-1} - r_{t-1}) - N_
 
 **Live-setup odds.** We enter on every day with $21 \le s_t \le 25$bp, in overlapping windows, and record whether +5bp or –7bp is reached first within 63 days.
 
+## Key results
+
+*Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 30 Oct 2026 (MAS).*
+
+1. **View:** BNM holds OPR at 2.75% (70%; UOB calls a hike, which we weight at 25%). The pressure on MGS is external (Fed, UST 10Y ~4.9%, foreign selling) and lands on the 10Y, the richest point on the curve (–9.2bp to Nelson-Siegel).
+2. **Primary trade:** MGS 5s10s steepener on the FMIP benchmarks, DV01-neutral: buy RM19.1m MGS 4.232% 6/31, sell RM10m MGS 3.92% 10/36 (RM8,223/bp per leg). It is a **carry trade with an MPC / foreign-flow catalyst**, not a value trade.
+   - **Entry 23bp, target 28bp, stop 16bp.** The target is the 3Y mean + 1 sd of 5s10s.
+   - Risk 7bp (–RM57.6k) to make 5bp (+RM41.1k).
+3. **Paid to wait:** +RM34.6k of 3M carry + roll (+4.2bp). P&L on the MPC day: hold +RM9.6k, +25bp –RM30.2k, –25bp +RM64.8k. Over 3M the trade is positive in all three scenarios.
+4. **Alternative trade:** a cash-neutral SGD real-money switch from SGS 7Y into FX-hedged MGS 7Y, for a **+70bp hedged pickup** at matched tenor (2.82% vs 2.11%) and +RM25.7k of 3M carry + roll per RM10m.
+5. **History check (3Y of daily FMIP closes):** 5s10s reverts to ~23.5bp (sd 4.4bp), so today's 23bp is not cheap (z = –0.1). The Nelson-Siegel fair value of 33.5bp is not supported as a target. The 28bp target is: from comparable entries, it was reached before the 16bp stop in 64% of 3M windows (stop first in 19%).
+6. **Wrong if:** BNM opens the door to hikes, foreign selling migrates into the belly, or 5s10s breaks 16bp with OPR unchanged.
+
+SGS–MGS spreads at matched tenors, with the FX-hedged pickup for an SGD investor (3M rolling hedge, 106.5bp p.a.):
+
+| Tenor | MGS, % | SGS, % | Spread, bp | FX-hedged pickup, bp | Spread with SGS on 3 Nov, bp |
+|---|---:|---:|---:|---:|---:|
+| 2Y | 3.30 | 1.87 | 143 | +37 | 145 |
+| 5Y | 3.68 | 2.03 | 165 | +59 | 168 |
+| 7Y | 3.88 | 2.11 | 177 | +70 | 180 |
+| 10Y | 3.90 | 2.24 | 166 | +60 | 169 |
+| 30Y | 4.37 | 2.27 | 210 | +104 | 212 |
+
+*SGS 7Y is interpolated between the 5Y and 10Y benchmarks. The last column is the same-date check described under Limitations.*
+
+- **[One-page trade pitch (PDF)](report/trade_pitch.pdf)** ([Markdown source](report/trade_pitch.md))
+- **[Rates strategy note, 3 pages (PDF)](report/rates_note.pdf)** ([Markdown source](report/rates_note.md))
+- Charts and tables: [`output/`](output/)
+
+![MGS and SGS rich/cheap to Nelson-Siegel fits](output/fig2_rich_cheap.png)
+
+*MGS 10Y is the richest point on the curve (–9.2bp) and the 5–7Y belly the cheapest. This supports the steepener's direction. The target comes from history, not from the fit (see below).*
+
+### Does history support the trade?
+
+**Yes, as a carry trade with a catalyst, not as a value trade. History rejects the 33.5bp Nelson-Siegel fair value as a target, so we set the target at 28bp (3Y mean + 1 sd).**
+
+![MGS 5s10s history and steepener backtest](output/fig7_history.png)
+
+*Daily FMIP benchmark closes, 1 Nov 2023 to 3 Nov 2026 (736 trading days).*
+
+- **No dislocation:** today's 23bp equals the 3Y mean (23.4bp, sd 4.4bp, z = –0.1) and the 1Y mean (22.6bp, z = +0.1).
+- **Fast mean reversion, to ~23.5bp:** AR(1) gives $\phi$ = 0.89 and a half-life of 6 trading days. The Dickey-Fuller t-statistic of –6.5 rejects a unit root.
+  - The spread reverts to its long-run mean of 23.5bp, not to the 33.5bp Nelson-Siegel fair value, which it reached on only 3.7% of days.
+  - On this evidence, the 10Y's richness to the fit is the normal shape of the curve. We keep the fit as context for the direction (rich 10Y, cheap belly) but not as the target. We cannot test the fit itself without a history of the full curve.
+- **The target and stop come from the distribution:**
+  - The target, 28bp, is $\bar s + \hat\sigma_s$; 5s10s was at or above it on 18% of days.
+  - The stop, 16bp, is unchanged; 5s10s was at or below it on 3.7% of days.
+  - Risk/reward is 5bp to make for 7bp to risk (0.71x), so the trade needs a hit rate of 58% before carry. The 3M carry + roll (+4.2bp, +RM34.6k) is worth 84% of the move to target. That is why we call it a carry trade.
+- **The live bracket on history:** we entered on every day with 5s10s between 21 and 25bp (269 overlapping cases), with exits at +5bp / –7bp from entry (the 23 / 28 / 16bp bracket) or after 3M.
+  - Target hit first: **64%**. Stop hit first: 19%. Time exit: 17%.
+  - Average time to exit: 29 trading days. Average move: +1.9bp before carry.
+- **Rules-based backtest:** enter when 5s10s is 5bp below its rolling 1Y mean, with the same +5 / –7bp bracket and a 63-day limit.
+  - 11 closed trades, 10 winners (**91% hit rate**). Average **+RM34.2k** (+4.1bp), of which carry is +RM1.0k.
+  - Average holding period: 12 trading days. Exits: 10 at target, 1 at the stop, 0 at the time limit.
+  - **Max drawdown: –RM89.9k** (6 May to 12 Jun 2026). A stop-out (–RM56.7k) was followed by a re-entry that dipped further before it hit target.
+  - The rule does **not** fire today: the entry line is 17.6bp.
+  - Sensitivity, entering at the 1Y mean: 13 trades, 77% hit rate, average +RM28.2k, max drawdown –RM89.8k.
+- **Caveat:** the 28bp target is fitted to the same 3Y history it is tested on, so these odds are in-sample and flatter the bracket.
+
+### Post-MPC update (5 Nov 2026)
+
+**BNM held the OPR at 2.75%, the pitch's hold scenario (70%).** The statement called the stance "consistent with the outlook of continued price stability". It also said inflation is "expected to edge higher" in 2027 and that the MPC "will remain vigilant to cost pressures and domestic demand conditions", which makes it a hold with a mild hawkish tilt.
+
+- **Both trades: hold.** No stop or guidance trigger was hit. Steepener levels stay 23 / 28 / 16bp; don't add, since hike risk has moved to the first meetings of 2027.
+- **Expected P&L (hold scenario):** primary +RM9.6k on the day, **+RM44.2k over 3M**; alternative +RM25.7k over 3M. Mark-to-market against the 5 Nov FMIP close will be added once published.
+- **Lesson:** one "hold" scenario was too coarse. A hawkish hold keeps the front-end hike premium in place and shrinks the MPC-day gain.
+
+Full review: **[report/post_mpc_review.md](report/post_mpc_review.md)**. The pitch above was committed on 3 Nov 2026, before the decision.
+
+## Assumptions and limitations
+
 ### Assumptions
 
 - **MYR funding (primary):** 3M T-bill, 2.98%. This is more conservative than MYOR at 2.75%; MYOR would add ~RM5.6k of 3M carry to the primary trade.
@@ -180,22 +169,74 @@ $$\text{P\&L}_t = D\,\Delta\tilde s_t + \left[N_5\,(y^{5Y}_{t-1} - r_{t-1}) - N_
 - **SGS 7Y:** linearly interpolated between the 5Y and 10Y benchmarks; it is the short leg of the alternative trade.
 - **Scenario P&L:** instantaneous, with no carry on the MPC day.
 
-## How to reproduce
+### Limitations
 
-Requires Python 3.10+. Tested with Python 3.13.
+- **Mostly a single-date snapshot.** Only MGS 5s10s has history (3Y of daily FMIP benchmark closes). The curve fit, carry, cross-market and credit analytics are one-day, so there are no z-scores, betas or vol for them. The scenario moves are judgement, not regression. The alternative is sized cash-neutral, not beta-weighted, so it carries a small net short duration (–RM396/bp per RM10m).
+- **Backtest caveats.**
+  - The sample is small: 11 closed trades in 2 years, with overlapping 3M windows for the odds.
+  - P&L uses a DV01 approximation on par-bond sizing, with no convexity and no bid-offer.
+  - The P&L on benchmark-switch days is set to zero.
+  - "Last traded" prints are used as quoted.
+  - History carry uses the 3M MTB, which sat closer to 5Y yields before 2025, so historical carry (+RM1.0k per trade, over an average 12-day hold) is smaller than today's.
+  - The X = 5bp rule and the 21–25bp band were set before the backtest was run. The 3M horizon and 16bp stop come from the live trade.
+  - The 28bp target ($\bar s + \hat\sigma_s$) is estimated on the same 3Y history the backtest runs on. The bracket odds and hit rates are therefore in-sample and likely flatter the trade.
+- **Mixed snapshot dates.** SGS levels are from 30 Oct 2026 and MGS levels from 3 Nov 2026. With SGS closes of 3 Nov ([`data/sgs_same_date.csv`](data/sgs_same_date.csv), MAS), every SGS–MGS spread is 2–4bp wider and the hedged 7Y pickup is +72bp, not +70bp ([`output/tables/cross_market_same_date.csv`](output/tables/cross_market_same_date.csv)). The pitch is left on its original levels.
+- **The 3 Nov MGS levels are the FMIP prints at the time of writing, not the final close.** Re-fetched on 14 Nov 2026, FMIP shows the 10Y benchmark closing at 3.88% on 3 Nov (RM515m traded), against the 3.90% used here; the 5Y is unchanged at 3.67%. On final closes the entry 5s10s was therefore 21bp, not 23bp. The pitch, its levels and the last two rows of the history file are left as committed on 3 Nov.
+- **Par-curve approximation.**
+  - The curve analytics use the FMIP par/YTM matrix, not individual bonds, so specialness and benchmark effects are not captured. Only the primary trade is priced on actual bonds.
+  - The MGS 10/36 coupon is taken as 3.92%, as shown on FMIP to 2 decimal places.
+  - Linear par interpolation creates kinks in the forwards.
+  - Nelson-Siegel is fitted to par rather than zero yields.
+  - MGS 1Y roll-down reads as zero because the curve starts at 1Y.
+- **No MYR IRS, OIS or KLIBOR data.** There is no swap-spread, asset-swap or market-implied MPC pricing. Scenario probabilities (70/25/5) are subjective. Funding uses bills as repo proxies.
+- **FX hedge from CIP on bill proxies.** There are no NDF or onshore forward points and no cross-currency basis. The SGD/MYR spot is not in the snapshot, so SGS legs are expressed in RM-equivalent notional.
+- **Data caveats:**
+  - MY T-bills are FMIP last-traded maturity buckets, not constant-maturity yields.
+  - The S$NEER slope (~1.25% p.a.) is a market estimate, because MAS does not publish it.
+  - UST 10Y is approximate and used only in commentary.
+  - The foreign-flow figure covers Malaysian government bonds, and the MGS/GII split is not reported.
+  - The Q4 2026 MGS/GII auction calendar is not covered.
+
+### Data
+
+The curve data is a single-date snapshot in [`data/market_snapshot.csv`](data/market_snapshot.csv), with the source and as-of date on every row. The 5s10s history is daily; see the last two rows of the table.
+
+| Series | Source | As of |
+|---|---|---|
+| MGS par yields, 1–30Y | BNM FMIP YTM matrix | 3 Nov 2026 |
+| MGS benchmark bonds: 4.232% 30.06.2031, 3.92% 31.10.2036 ([`data/benchmarks.csv`](data/benchmarks.csv)) | BNM FMIP benchmark yields as shown on 3 Nov at the time of writing (see Limitations); BNM auction results | 3 Nov 2026 |
+| MYR AAA corporate yields, 3/5/7/10/15Y | BNM FMIP YTM matrix | 3 Nov 2026 |
+| MY T-bills (3M, 6M, 12M buckets) | BNM FMIP short-term bills, last traded | 3 Nov 2026 |
+| OPR, MYOR | BNM Monetary Policy Statement (3 Sep 2026); BNM FMIP | 3 Nov / 2 Nov 2026 |
+| USD/MYR | BNM KL USD/MYR reference rate | 3 Nov 2026 |
+| SGS benchmark yields, 6M–50Y | MAS Daily SGS Prices (closing yields) | 30 Oct 2026 |
+| SGS benchmark yields, same-date check ([`data/sgs_same_date.csv`](data/sgs_same_date.csv)) | MAS Daily SGS Prices (closing yields) | 3 Nov 2026 |
+| S$NEER slope | Market estimate (MAS does not publish the slope) | 14 Oct 2026 MPS |
+| UST 10Y (commentary only) | US Treasury daily par yield curve | 2–3 Nov 2026 |
+| Foreign flows into Malaysian government bonds | Kenanga Research via Business Today | week to 23 Oct 2026 |
+| **History:** MGS 3/5/7/10Y benchmark closing yields (with bond maturity and a "last traded" flag) and MTB 3M/6M/12M, daily ([`data/mgs_benchmark_history.csv`](data/mgs_benchmark_history.csv)) | [BNM FMIP Benchmark Yields](https://financialmarkets.bnm.gov.my/benchmark-yields), one page per date (`?date=YYYY-MM-DD`), via [`scripts/fetch_fmip_history.py`](scripts/fetch_fmip_history.py) | 1 Nov 2023 – 3 Nov 2026 |
+| History cross-check: MGS 5Y and 10Y yields ([`data/abo_crosscheck.csv`](data/abo_crosscheck.csv)) | [AsianBondsOnline (ADB)](https://asianbondsonline.adb.org/economy/?economy=MY) Malaysia yield curve | 31 Dec 2025, 30 Oct and 2 Nov 2026 |
+
+The history file has 785 weekdays. We drop the 49 market holidays, where FMIP repeats the previous print for every benchmark, which leaves 736 trading days. On the remaining days, a benchmark that did not trade is flagged as "last traded": 25 days for the 5Y and 15 for the 10Y. AsianBondsOnline publishes only curve snapshots, not a downloadable daily series, so it is a spot check rather than a second history. Its constant-maturity 5s10s is 1–2bp above the FMIP benchmark spread on all three dates (25.2 vs 23.0bp, 21.9 vs 21.0bp, 22.0 vs 21.0bp).
+
+Policy context: BNM MPS (9 Jul and 3 Sep 2026), MAS MPS (Apr, Jul and Oct 2026), FOMC statements (16 Sep and 28 Oct 2026), and house views for the 5 Nov MPC ([The Edge, 3 Nov 2026](https://theedgemalaysia.com/node/824126)).
+
+## How to run
+
+Tested with Python 3.13; package versions are pinned in `requirements.txt`.
 
 ```bash
 pip install -r requirements.txt
 ```
 
 ```bash
-make
+make all
 ```
 
-`make` runs the analytics (writing tables, charts and `summary.json` to `output/`) and then the test suite. Without `make`:
+`make all` runs the test suite and then the analytics (writing tables, charts and `summary.json` to `output/`). Without `make`:
 
 ```bash
-python3 -m src.main && python3 -m pytest -q
+python3 -m pytest -q && python3 -m src.main
 ```
 
 Optional: rebuild the report PDFs. This needs pandoc and Node with Playwright/Chromium.
@@ -211,7 +252,7 @@ python3 scripts/fetch_fmip_history.py --start 2023-11-01 --end 2026-11-03
 ```
 
 Layout:
-- `data/`: market snapshot, scenario assumptions, daily FMIP benchmark history and the AsianBondsOnline cross-check
+- `data/`: market snapshot, scenario assumptions, daily FMIP benchmark history, the AsianBondsOnline cross-check and the same-date SGS check
 - `scripts/fetch_fmip_history.py`: rebuilds the history file from FMIP (resumable, one request per weekday)
 - `src/`: analytics
   - `curves`: bootstrap, Nelson-Siegel
@@ -221,36 +262,9 @@ Layout:
   - `trades`: sizing and scenarios
   - `history`: 5s10s statistics, AR(1), backtest
   - `charts`
-- `tests/`: 19 unit and regression tests
+- `tests/`: 23 unit and regression tests, including bond price, duration, convexity, bootstrap and forward rates against hand-computed values
 - `report/`: trade pitch and rates note (Markdown and PDF)
 - `output/`: figures and tables
-
-## Limitations
-
-- **Mostly a single-date snapshot.** Only MGS 5s10s has history (3Y of daily FMIP benchmark closes). The curve fit, carry, cross-market and credit analytics are one-day, so there are no z-scores, betas or vol for them. The scenario moves are judgement, not regression. The alternative is sized cash-neutral, not beta-weighted, so it carries a small net short duration (–RM396/bp per RM10m).
-- **Backtest caveats.**
-  - The sample is small: 5 closed trades in 2 years, with overlapping 3M windows for the odds.
-  - P&L uses a DV01 approximation on par-bond sizing, with no convexity and no bid-offer.
-  - The P&L on benchmark-switch days is set to zero.
-  - "Last traded" prints are used as quoted.
-  - History carry uses the 3M MTB, which sat closer to 5Y yields before 2025, so historical carry (+RM4k per trade) is smaller than today's.
-  - The X = 5bp rule and the 21–25bp band were set before the backtest was run. The 3M horizon and 16bp stop come from the live trade.
-  - The 28bp target ($\bar s + \hat\sigma_s$) is estimated on the same 3Y history the backtest runs on. The bracket odds and hit rates are therefore in-sample and likely flatter the trade.
-- **Mixed snapshot dates.** SGS levels are from 30 Oct 2026 and MGS levels from 3 Nov 2026.
-- **Par-curve approximation.**
-  - The curve analytics use the FMIP par/YTM matrix, not individual bonds, so specialness and benchmark effects are not captured. Only the primary trade is priced on actual bonds.
-  - The MGS 10/36 coupon is taken as 3.92%, as shown on FMIP to 2 decimal places.
-  - Linear par interpolation creates kinks in the forwards.
-  - Nelson-Siegel is fitted to par rather than zero yields.
-  - MGS 1Y roll-down reads as zero because the curve starts at 1Y.
-- **No MYR IRS, OIS or KLIBOR data.** There is no swap-spread, asset-swap or market-implied MPC pricing. Scenario probabilities (70/25/5) are subjective. Funding uses bills as repo proxies.
-- **FX hedge from CIP on bill proxies.** There are no NDF or onshore forward points and no cross-currency basis. The SGD/MYR spot is not in the snapshot, so SGS legs are expressed in RM-equivalent notional.
-- **Data caveats:**
-  - MY T-bills are FMIP last-traded maturity buckets, not constant-maturity yields.
-  - The S$NEER slope (~1.25% p.a.) is a market estimate, because MAS does not publish it.
-  - UST 10Y is approximate and used only in commentary.
-  - The foreign-flow figure covers Malaysian government bonds, and the MGS/GII split is not reported.
-  - The Q4 2026 MGS/GII auction calendar is not covered.
 
 ---
 

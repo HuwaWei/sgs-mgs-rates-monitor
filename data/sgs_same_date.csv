@@ -1,0 +1,10 @@
+tenor_years,value,unit,as_of,source,note
+0.5,1.90,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),6M T-bill
+1,1.90,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),1Y T-bill
+2,1.85,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+5,2.00,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+10,2.21,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+15,2.25,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+20,2.22,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+30,2.25,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield
+50,2.46,pct,2026-11-03,MAS SGS Prices and Yields - benchmark issues (daily closing yields),benchmark closing yield

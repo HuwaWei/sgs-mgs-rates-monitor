@@ -5,7 +5,7 @@ import pandas as pd
 from .carry import carry_roll_table
 from .curves import bootstrap_zeros, fit_nelson_siegel, forward_rates, fwd_between, interp_par
 from .history import run_history
-from .data import curve, load_benchmarks, load_scenarios, load_snapshot, scalar
+from .data import DATA, curve, load_benchmarks, load_scenarios, load_snapshot, scalar
 from .rv import credit_table, cross_market_table, hedge_cost
 from .trades import Leg, Trade, cash_neutral, dv01_neutral, scenario_pnl, trade_summary
 
@@ -59,6 +59,16 @@ def run() -> dict:
     # 4-5. cross-market and credit
     out["xmkt"] = cross_market_table(mgs, sgs, hc_3m)
     out["credit"] = credit_table(aaa, mgs)
+
+    # Same-date check: the snapshot pairs MGS (3 Nov) with SGS (30 Oct). Recompute the spreads with
+    # SGS closes of 3 Nov (data/sgs_same_date.csv) to size the effect of the date mismatch.
+    sd = pd.read_csv(DATA / "sgs_same_date.csv").sort_values("tenor_years")
+    sgs_sd = (sd.tenor_years.to_numpy(float), sd.value.to_numpy(float) / 100)
+    hc_sd = hedge_cost(r_myr, float(sgs_sd[1][sgs_sd[0] == 0.5][0]), 0.25)
+    x_sd = cross_market_table(mgs, sgs_sd, hc_sd)
+    out["xmkt_same_date"] = out["xmkt"][["tenor", "spread_bp", "hedged_pickup_bp"]].assign(
+        spread_same_date_bp=x_sd.spread_bp, hedged_pickup_same_date_bp=x_sd.hedged_pickup_bp,
+        spread_diff_bp=x_sd.spread_bp - out["xmkt"].spread_bp)
 
     # 6. trades and scenarios
     # Primary: sized on the FMIP benchmark bonds actually traded (DV01-neutral, short RM10m 10Y)

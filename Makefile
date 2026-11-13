@@ -1,12 +1,14 @@
+PY ?= python3
+
 .PHONY: all analysis test pdf clean
 
-all: analysis test        ## one command: analytics, tables, charts, tests
+all: test analysis        ## one command: tests, then analytics, tables and charts
 
 analysis:
-	python3 -m src.main
+	$(PY) -m src.main
 
 test:
-	python3 -m pytest -q
+	$(PY) -m pytest -q
 
 pdf:                      ## optional: render report PDFs (needs pandoc + Node Playwright/Chromium)
 	bash scripts/build_pdf.sh

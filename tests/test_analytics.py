@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.analysis import run
-from src.bonds import clean_price, dirty_price, par_bond_risk, pnl_reprice
+from src.bonds import clean_price, dirty_price, par_bond_risk, pnl_reprice, risk
 from src.curves import bootstrap_zeros, fit_nelson_siegel, ns_loadings
 from src.data import load_scenarios, scenario_shift
 from src.history import ar1, backtest, load_history, max_drawdown
@@ -162,3 +162,42 @@ def test_live_target_from_history_not_nelson_siegel(res):
     assert lt["pnl_at_stop_rm"] == pytest.approx(-7 * lt["dv01_rm"])
     # the backtest uses the live bracket
     assert (pr["target"], pr["stop"]) == pytest.approx((5, 7))
+
+
+# ---- hand-computed checks (literal numbers) ----
+def test_bond_price_duration_convexity_hand_computed():
+    # 2Y 4% semi-annual bond at a 3% yield (1.5% per period). PV of each flow:
+    #   2/1.015 = 1.970443   2/1.015^2 = 1.941323   2/1.015^3 = 1.912634   102/1.015^4 = 96.102791
+    #   Price    = 101.927192
+    #   Macaulay = (0.5 x 1.970443 + 1 x 1.941323 + 1.5 x 1.912634 + 2 x 96.102791) / 101.927192 = 1.942574
+    #   Modified = 1.942574 / 1.015 = 1.913866;  DV01 per 100 = 1.913866 x 101.927192 x 0.0001 = 0.019507
+    #   Convexity = sum(PV x t x (t + 0.5)) / Price / 1.015^2 = 4.667733
+    rk = risk(0.04, 0.03, 2.0)
+    assert rk["price"] == pytest.approx(101.927192, abs=1e-6)
+    assert rk["mod_duration"] == pytest.approx(1.913866, abs=1e-5)
+    assert rk["dv01_per100"] == pytest.approx(0.019507, abs=1e-6)
+    assert rk["convexity"] == pytest.approx(4.667733, abs=1e-3)
+
+
+def test_bootstrap_and_forward_hand_computed():
+    # Par yields 2% (6M) and 3% (1Y):  DF(0.5) = 1/1.01 = 0.990099
+    #                                  DF(1.0) = (1 - 0.015 x 0.990099) / 1.015 = 0.970590
+    # 6M forward in 6M: 2 x (0.990099 / 0.970590 - 1) = 4.0201%
+    from src.curves import fwd_between
+    g, df, z = bootstrap_zeros(np.array([0.5, 1.0]), np.array([0.02, 0.03]))
+    assert df == pytest.approx([0.990099, 0.970590], abs=1e-6)
+    assert fwd_between(g, df, 0.5, 1.0) == pytest.approx(0.040201, abs=1e-6)
+
+
+def test_cross_market_spreads_use_same_tenors(res):
+    x = res["xmkt"]
+    assert np.allclose(x.spread_bp, (x.mgs_pct - x.sgs_pct) * 100)
+    assert np.allclose(x.hedged_pickup_bp, x.spread_bp - res["hedge_3m"] * 1e4)
+
+
+def test_same_date_check_moves_spreads_by_a_few_bp(res):
+    # SGS on 3 Nov (same date as MGS) was 2-4bp lower than on 30 Oct, so spreads are 2-4bp wider.
+    s = res["xmkt_same_date"].set_index("tenor")
+    assert ((s.spread_diff_bp >= 1.99) & (s.spread_diff_bp <= 4.01)).all()
+    assert s.spread_same_date_bp[7] == pytest.approx(179.6, abs=0.05)         # 3.88 - (2.00 + 0.4 x 0.21)
+    assert s.hedged_pickup_same_date_bp[7] == pytest.approx(72.1, abs=0.1)   # less (2.98 - 1.90) / 1.00475

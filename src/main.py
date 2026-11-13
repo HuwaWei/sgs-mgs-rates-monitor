@@ -20,6 +20,7 @@ def main():
     res["carry_roll"].round(3).to_csv(tab / "carry_roll_risk.csv", index=False)
     res["xmkt"].round(2).to_csv(tab / "cross_market.csv", index=False)
     res["credit"].round(2).to_csv(tab / "credit_spreads.csv", index=False)
+    res["xmkt_same_date"].round(2).to_csv(tab / "cross_market_same_date.csv", index=False)
     res["scenario_pnl"].round(0).to_csv(tab / "scenario_pnl.csv", index=False)
     pd.concat([d.assign(trade=k) for k, d in res["trade_legs"].items()]).round(2).to_csv(tab / "trade_legs.csv", index=False)
     h = res["history"]
