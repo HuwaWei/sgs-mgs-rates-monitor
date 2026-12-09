@@ -5,13 +5,14 @@ import pandas as pd
 from .carry import carry_roll_table
 from .curves import bootstrap_zeros, fit_nelson_siegel, forward_rates, fwd_between, interp_par
 from .history import run_history
-from .data import DATA, curve, load_benchmarks, load_scenarios, load_snapshot, scalar
+from .data import DATA, curve, load_benchmarks, load_scenarios, load_snapshot, scalar, sgd_mm_rate
 from .rv import credit_table, cross_market_table, hedge_cost
 from .trades import Leg, Trade, cash_neutral, dv01_neutral, scenario_pnl, trade_summary
 
 NOTIONAL = 10e6
 # Desk-subjective MPC probabilities (judgement, not market-implied: no MYR OIS/IRS in snapshot)
 SCENARIO_PROBS = {"hold": 0.70, "hike25": 0.25, "cut25": 0.05}
+PITCH_DATE = "2026-11-03"   # MGS closes; SGD money-market rate = SORA published by this date
 KEY_FWDS = {"1y1y": (1, 2), "2y1y": (2, 3), "3y2y": (3, 5), "5y5y": (5, 10), "10y5y": (10, 15), "10y10y": (10, 20)}
 
 
@@ -22,14 +23,23 @@ def run() -> dict:
     mgs_boot = (np.concatenate([[0.5], mgs[0]]), np.concatenate([[scalar(snap, "BILL", "6M") / 100], mgs[1]]))
     curves = {"MGS": mgs, "SGS": sgs}
 
-    r_myr = scalar(snap, "BILL", "3M") / 100        # MYR 3M funding / hedge proxy
-    r_sgd = scalar(snap, "SGS", "6M") / 100         # SGD funding / hedge proxy (no SORA in snapshot)
-    funding = {"MGS": r_myr, "SGS": r_sgd}
+    r_myr = scalar(snap, "BILL", "3M") / 100        # MYR 3M funding / hedge proxy (MTB)
+    r_sgd = sgd_mm_rate(PITCH_DATE)                 # SGD 3M money-market proxy: 20-day average SORA
+    funding = {"MGS": r_myr, "SGS": r_sgd}          # SGS repo funding is SORA-like, not the T-bill
     hc_3m = hedge_cost(r_myr, r_sgd, 0.25)
-    hc_1y = hedge_cost(scalar(snap, "BILL", "12M") / 100, scalar(snap, "SGS", "1Y") / 100, 1.0)
 
     out = {"snap": snap, "scen": scen, "curves": curves, "aaa": aaa, "funding": funding,
-           "hedge_3m": hc_3m, "hedge_1y": hc_1y, "usdmyr": scalar(snap, "USDMYR")}
+           "hedge_3m": hc_3m, "r_sgd_mm": r_sgd, "usdmyr": scalar(snap, "USDMYR")}
+
+    # Hedge-cost sensitivity: the hedged pickup depends almost entirely on the two money-market legs.
+    y7 = lambda c: float(interp_par(*curves[c], 7))
+    legs_myr = {"3M MTB (used)": r_myr, "MYOR (O/N)": scalar(snap, "MYOR", "O/N") / 100}
+    legs_sgd = {"20-day avg SORA (used)": r_sgd, "SGS 6M T-bill (original)": scalar(snap, "SGS", "6M") / 100}
+    out["hedge_sensitivity"] = pd.DataFrame([
+        {"myr_leg": km, "myr_pct": vm * 100, "sgd_leg": ks, "sgd_pct": vs * 100,
+         "hedge_cost_bp": hedge_cost(vm, vs, 0.25) * 1e4,
+         "hedged_pickup_7y_bp": (y7("MGS") - hedge_cost(vm, vs, 0.25) - y7("SGS")) * 1e4}
+        for km, vm in legs_myr.items() for ks, vs in legs_sgd.items()])
 
     # 1. curve shape
     zf = []
@@ -64,8 +74,7 @@ def run() -> dict:
     # SGS closes of 3 Nov (data/sgs_same_date.csv) to size the effect of the date mismatch.
     sd = pd.read_csv(DATA / "sgs_same_date.csv").sort_values("tenor_years")
     sgs_sd = (sd.tenor_years.to_numpy(float), sd.value.to_numpy(float) / 100)
-    hc_sd = hedge_cost(r_myr, float(sgs_sd[1][sgs_sd[0] == 0.5][0]), 0.25)
-    x_sd = cross_market_table(mgs, sgs_sd, hc_sd)
+    x_sd = cross_market_table(mgs, sgs_sd, hc_3m)   # the hedge legs are money-market rates, not SGS
     out["xmkt_same_date"] = out["xmkt"][["tenor", "spread_bp", "hedged_pickup_bp"]].assign(
         spread_same_date_bp=x_sd.spread_bp, hedged_pickup_same_date_bp=x_sd.hedged_pickup_bp,
         spread_diff_bp=x_sd.spread_bp - out["xmkt"].spread_bp)

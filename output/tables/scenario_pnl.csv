@@ -1,7 +1,7 @@
 trade,scenario,mpc_day_pnl,carry_roll_3m,pnl_3m_total
-Primary: MGS 5s10s steepener,hold,9646.0,35194.0,44840.0
-Primary: MGS 5s10s steepener,hike25,-30308.0,35194.0,4886.0
-Primary: MGS 5s10s steepener,cut25,64932.0,35194.0,100126.0
-Alternative: FX-hedged MGS 7Y vs SGS 7Y,hold,0.0,25688.0,25688.0
-Alternative: FX-hedged MGS 7Y vs SGS 7Y,hike25,-24673.0,25688.0,1016.0
-Alternative: FX-hedged MGS 7Y vs SGS 7Y,cut25,24823.0,25688.0,50511.0
+Primary: MGS 5s10s steepener,hold,9646.0,33235.0,42881.0
+Primary: MGS 5s10s steepener,hike25,-30308.0,33235.0,2927.0
+Primary: MGS 5s10s steepener,cut25,64932.0,33235.0,98167.0
+Alternative: FX-hedged MGS 7Y vs SGS 7Y,hold,0.0,9373.0,9373.0
+Alternative: FX-hedged MGS 7Y vs SGS 7Y,hike25,-24686.0,9373.0,-15313.0
+Alternative: FX-hedged MGS 7Y vs SGS 7Y,cut25,24835.0,9373.0,34209.0

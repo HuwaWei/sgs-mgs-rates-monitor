@@ -10,8 +10,8 @@ def hedge_cost(r_myr: float, r_sgd: float, tau: float) -> float:
 
     F/S = (1 + r_MYR tau) / (1 + r_SGD tau)  (S, F in MYR per SGD)
     => (F - S) / (S tau) = (r_MYR - r_SGD) / (1 + r_SGD tau)
-    Approximation: r_MYR, r_SGD are local short-rate proxies (bills), not traded
-    NDF/onshore implied yields, so cross-currency basis is ignored.
+    Approximation: r_MYR, r_SGD are local money-market proxies (MYR: 3M MTB; SGD: 20-day average
+    SORA), not traded NDF/onshore implied yields, so cross-currency basis is ignored.
     """
     return (r_myr - r_sgd) / (1 + r_sgd * tau)
 

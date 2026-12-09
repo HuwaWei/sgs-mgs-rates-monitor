@@ -6,7 +6,8 @@ closes). Positions, entry yields and notionals are the pitch's (output/tables/tr
 Primary   full revaluation of both benchmark bonds from their 3 Nov closes to the close of each date.
 Alt       MGS 7Y leg: the pitch's par 7Y bond moved by the change in the FMIP 7Y benchmark since 3 Nov.
           SGS 7Y leg: from the pitch level (30 Oct) to the SGS 7Y interpolated between 5Y and 10Y.
-          Hedge: 3M forward marked to the change in the MTB 3M - SGS 6M differential since the pitch.
+          Hedge: 3M forward marked to the change in the MYR - SGD money-market differential since the
+          pitch (MYR: 3M MTB; SGD: 20-day average SORA published by each date, as in the pitch).
 Carry     each trade's 3M carry (not roll) accrued for the calendar days since 3 Nov.
 The two-day ageing of the bonds is ignored.
 """
@@ -14,7 +15,7 @@ import pandas as pd
 
 from .bonds import pnl_reprice
 from .carry import HORIZON
-from .data import DATA
+from .data import DATA, load_sora, sgd_mm_rate
 
 ENTRY_DATE = pd.Timestamp("2026-11-03")
 
@@ -28,6 +29,7 @@ def run_post_mpc(res: dict) -> pd.DataFrame:
     long5, short10 = primary.legs
     mgs7, sgs7 = alt.legs
     sgs7_entry = sgs7.yield_(curves)
+    sora = load_sora()
     rows = []
     for d, r in px.iterrows():
         days = (d - ENTRY_DATE).days
@@ -38,7 +40,7 @@ def run_post_mpc(res: dict) -> pd.DataFrame:
         a_m = pnl_reprice(mgs7.notional, y_m, y_m, y_m + (r.mgs_7y - e.mgs_7y) / 100, mgs7.tenor)
         sgs7_now = (r.sgs_5y + 0.4 * (r.sgs_10y - r.sgs_5y)) / 100
         a_s = pnl_reprice(sgs7.notional, sgs7_entry, sgs7_entry, sgs7_now, sgs7.tenor)
-        d_diff = ((r.mtb_3m / 100 - funding["MGS"]) - (r.sgs_6m / 100 - funding["SGS"]))
+        d_diff = ((r.mtb_3m / 100 - funding["MGS"]) - (sgd_mm_rate(d, sora=sora) - funding["SGS"]))
         a_h = mgs7.notional * d_diff * HORIZON
         c_p, c_a = float(legs_p.carry_3m.sum()) * acc, float(legs_a.carry_3m.sum()) * acc
         rows.append({"date": d.date().isoformat(), "days": days,

@@ -23,3 +23,7 @@ figcaption { font-size: 7.4pt; color: #52514e; text-align: center; }
 .kv col:first-child { width: 19% !important; }
 .kv col:last-child { width: 81% !important; }
 .right { float: right; margin: 0 0 3pt 8pt; }
+.errata { break-inside: avoid; border: 1px solid #e34948; background: #fdf3f2; padding: 3pt 5pt; margin: 2pt 0 5pt 0; font-size: 7.6pt; line-height: 1.28; }
+.errata p { margin: 1pt 0; }
+.errata-page { break-before: page; }
+.errata h3 { margin-top: 0; color: #c0392b; }

@@ -1,6 +1,6 @@
 ---
 title: "SGD vs MYR Rates: Positioning into the 5 Nov 2026 BNM MPC"
-subtitle: "Trade pitch | Huwa Jia Wei | Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 30 Oct 2026 (MAS)"
+subtitle: "Trade pitch | Huwa Jia Wei | Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 30 Oct 2026 (MAS) | Corrected 9 Dec 2026: errata on p.2"
 ---
 
 **View.** BNM holds OPR at 2.75% (consensus; UOB calls a 25bp hike, which we weight at 25%). It does not need to hike: the MGS front end already prices a tightening/term premium (1y1y forward 3.51% vs OPR 2.75%). The pressure on MGS comes from outside: Fed hiking, UST 10Y ~4.9%, foreign selling (–RM3.7b in the week to 23 Oct). That pressure lands on the most foreign-held point, the 10Y, which is also the richest point on the curve. **Own the belly, fund it with a short in the 10Y, and get paid carry while the MPC and flows do the work.**
@@ -53,3 +53,9 @@ subtitle: "Trade pitch | Huwa Jia Wei | Levels: MGS 3 Nov 2026 (BNM FMIP), SGS 3
 **What would make us wrong.** BNM guidance that opens the door to hikes (watch the statement's language on inflation and the ringgit). Foreign selling migrating from the 10Y into the 3–5Y belly. Or 5s10s flattening through 16bp *despite* no change in OPR. That last one would mean the 10Y richness is structural demand, not a dislocation, and we would cut.
 
 <p class="fn">Levels re-based on 14 Nov 2026 to the final 3 Nov FMIP closes (10Y 3.88%, first captured intraday at 3.90%; entry 21bp, was 23bp). Sources: BNM FMIP (MGS YTM matrix and benchmark yields, MY T-bills, MYOR; 3 Nov 2026; daily benchmark closes from 1 Nov 2023), AsianBondsOnline (cross-check), BNM MPS (OPR), MAS Daily SGS Prices (30 Oct 2026), FOMC statements, US Treasury par curve, Kenanga Research (foreign flows, week to 23 Oct), The Edge (UOB call, 3 Nov). MYR funding = 3M T-bill 2.98%. SGD funding/hedge = SGS 6M 1.91% (proxy; no SORA in the snapshot). The CIP hedge cost uses short-rate proxies, not traded NDF/onshore forward points. Not investment advice.</p>
+
+::: {.errata .errata-page}
+### Errata and outcome (added 9 Dec 2026)
+
+\(1) The alternative's hedge cost used the SGS 6M T-bill (1.91%) as the SGD rate. On SGD money-market rates (20-day average SORA, 1.33%) the 3M hedge costs 164.9bp and the hedged 7Y pickup is about **+11bp, not +70bp**, so the alternative should not have been recommended. (2) On BNM's end-of-day par curve the primary's 3M carry + roll is +RM33.2k (+4.0bp), not +RM35.2k. (3) Within the latest benchmark pair, the 28/16bp bracket hit the target first in 38% of windows, not 55%. **Outcome:** the steepener closed at 29bp on 20 Nov, through its 28bp target; the 16bp stop was never touched. Details: README, "Outcome" and "Corrections".
+:::

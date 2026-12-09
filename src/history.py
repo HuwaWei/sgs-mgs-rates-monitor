@@ -210,6 +210,41 @@ def first_passage(d: pd.DataFrame, mask, target: float, stop: float, max_hold: i
             "avg_days": float(f.days.mean())}
 
 
+def pair_regimes(d: pd.DataFrame) -> pd.DataFrame:
+    """One row per 5Y/10Y benchmark pair: dates, observations, mean and sd of 5s10s."""
+    pair = d.mat5 + " / " + d.mat10
+    g = d.s.groupby(pair, sort=False)
+    return pd.DataFrame({"first": g.apply(lambda x: x.index[0].date().isoformat()),
+                         "last": g.apply(lambda x: x.index[-1].date().isoformat()),
+                         "n_obs": g.size(), "mean_bp": g.mean(), "sd_bp": g.std()})
+
+
+def latest_pair(d: pd.DataFrame, today_bp: float, target: float, stop: float, min_obs: int = 60) -> dict:
+    """Statistics and live-bracket odds for the latest benchmark pair with at least `min_obs` days.
+
+    The 3Y sample pools seven 5Y/10Y benchmark pairs whose 5s10s means run from about 21bp to 32bp:
+    the level depends on which bonds are benchmarks. Pooled means and level-based entry filters therefore
+    mix regimes. The pair in place on the pitch date (10Y = October 2036 from 30 Oct 2026) has only a
+    few days of history, so the guide is the latest full pair (5Y June 2031 / 10Y July 2035). The new 10Y
+    came in about 2bp richer at the switch, so that pair's mean, if anything, overstates fair value.
+    """
+    reg = pair_regimes(d)
+    full = reg[reg.n_obs >= min_obs]
+    key = full.index[-1]
+    pair = (d.mat5 + " / " + d.mat10).to_numpy()
+    p = d[pair == key]
+    lo, hi = LIVE_BAND
+    band = ((d.s >= lo) & (d.s <= hi)).to_numpy()
+    return {"pair": key, "start": full.loc[key, "first"], "end": full.loc[key, "last"],
+            "n_obs": int(full.loc[key, "n_obs"]), "mean_bp": float(p.s.mean()), "sd_bp": float(p.s.std()),
+            "z": float((today_bp - p.s.mean()) / p.s.std()),
+            "share_ge_target_pct": float((p.s >= live_target(d.s)).mean() * 100),
+            "share_le_stop_pct": float((p.s <= LIVE_STOP_BP).mean() * 100),
+            "current_pair": reg.index[-1], "current_pair_obs": int(reg.n_obs.iloc[-1]),
+            "live_setup": first_passage(d, band & (pair == key), target, stop),
+            "regimes": reg.reset_index(names="pair").to_dict("records")}
+
+
 def crosscheck(d: pd.DataFrame, path=CROSSCHECK_CSV) -> pd.DataFrame:
     """AsianBondsOnline constant-maturity 5s10s vs FMIP benchmark 5s10s on the same dates."""
     a = pd.read_csv(path, parse_dates=["as_of"]).pivot(index="as_of", columns="tenor", values="yield_pct")
@@ -240,5 +275,6 @@ def run_history(today_bp: float) -> dict:
         "live_setup": first_passage(d, (d.s >= lo) & (d.s <= hi), tgt, stp),
         "all_days": first_passage(d, np.ones(len(d), bool), tgt, stp),
         "below_line": first_passage(d, (d.s <= m - ENTRY_X).to_numpy(), tgt, stp),
+        "latest_pair": latest_pair(d, today_bp, tgt, stp),
         "crosscheck": crosscheck(d),
     }

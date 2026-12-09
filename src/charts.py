@@ -115,7 +115,7 @@ def cross_market_chart(res, path):
     ax.set_ylim(0, x.spread_bp.max() * 1.35)
     ax.set_ylabel("bp"); ax.legend(loc="upper left", ncol=2)
     ax.set_title(f"MGS-SGS spread and hedged pickup (3M rolling hedge cost {res['hedge_3m']*1e4:.1f}bp p.a.)")
-    _src(fig, "* SGS 7Y interpolated. Hedge cost from CIP using 3M MY T-bill vs 6M SGS as short-rate proxies (approximation; ignores NDF/onshore basis).")
+    _src(fig, "* SGS 7Y interpolated. Hedge cost from CIP: 3M MY T-bill vs 20-day average SORA as money-market proxies (approximation; ignores NDF/onshore basis).")
     fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(path, dpi=180); plt.close(fig)
 
 
@@ -191,7 +191,32 @@ def history_chart(res, path):
               f"Exit +{pr['target']:.0f}/-{pr['stop']:.0f}bp or {pr['max_hold']}d; carry at 3M MTB.")
     fig.tight_layout(rect=(0, 0.035, 1, 1)); fig.savefig(path, dpi=220); plt.close(fig)
 
-def make_all(res, outdir: Path):
+def outcome_chart(res, out, path):
+    p = out["path"]
+    last = p.index[-1]
+    fig, ax = plt.subplots(figsize=(7.2, 3.0))
+    ax.plot(p.index, p.s, color=MGS_C, marker="o", markersize=3, label="MGS 5s10s, FMIP benchmark closes")
+    for lvl, lab, c in [(out["target_bp"], "target 28bp", THIRD_C), (out["stop_bp"], "stop 16bp", RICH_C)]:
+        ax.axhline(lvl, color=c, linewidth=1, linestyle="--")
+        ax.annotate(lab, (p.index[0], lvl), xytext=(2, 3), textcoords="offset points", fontsize=7, color=c)
+    for lvl, lab, dy in [(23, "entry as published, 23bp", 2), (21, "entry at 3 Nov close, 21bp", -8)]:
+        ax.axhline(lvl, color=INK2, linewidth=0.7, linestyle=":")
+        ax.annotate(lab, (last + pd.Timedelta(days=1), lvl), xytext=(0, dy), textcoords="offset points",
+                    fontsize=6.5, color=INK2, ha="left")
+    ex = pd.Timestamp(out["exit_date"])
+    ax.annotate(f"target first reached {ex.day} {ex:%b} ({out['exit_bp']:.0f}bp)", (ex, out["exit_bp"]),
+                xytext=(8, 6), textcoords="offset points", fontsize=7, color=INK,
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
+    ax.set_ylabel("bp"); ax.set_ylim(14, 31)
+    ax.set_xlim(p.index[0] - pd.Timedelta(days=1), last + pd.Timedelta(days=12))
+    ax.xaxis.set_major_locator(matplotlib.dates.WeekdayLocator(byweekday=0))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d %b"))
+    ax.set_title(f"Primary trade after the pitch: MGS 5s10s, 3 Nov to {last.day} {last:%b %Y}")
+    _src(fig, "Source: BNM FMIP benchmark closing yields (5Y June 2031, 10Y October 2036); market holidays dropped.")
+    fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(path, dpi=180); plt.close(fig)
+
+
+def make_all(res, outdir: Path, outcome=None):
     outdir.mkdir(parents=True, exist_ok=True)
     curves_chart(res, outdir / "fig1_curves.png")
     rich_cheap_chart(res, outdir / "fig2_rich_cheap.png")
@@ -200,3 +225,5 @@ def make_all(res, outdir: Path):
     credit_chart(res, outdir / "fig5_credit.png")
     scenario_chart(res, outdir / "fig6_scenario_pnl.png")
     history_chart(res, outdir / "fig7_history.png")
+    if outcome is not None:
+        outcome_chart(res, outcome, outdir / "fig8_outcome.png")

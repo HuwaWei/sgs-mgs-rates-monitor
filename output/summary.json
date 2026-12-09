@@ -1,26 +1,60 @@
 {
   "levels_bp": {
     "mgs_5s10s_bp": 22.0,
-    "mgs_2s10s_bp": 60.0,
+    "mgs_2s10s_bp": 59.0,
     "mgs_7s10s_bp": 2.0,
-    "mgs_5s10s_ns_fair_bp": 33.55,
+    "mgs_5s10s_ns_fair_bp": 32.98,
     "mgs_5s10s_benchmark_bp": 21.0,
-    "mgs7_sgs7_bp": 176.6,
-    "hedged_mgs7_vs_sgs7_bp": 70.11
+    "mgs7_sgs7_bp": 175.6,
+    "hedged_mgs7_vs_sgs7_bp": 10.73
   },
   "hedge_cost_bp": {
-    "3m_rolling": 106.5,
-    "1y_matched": 114.8
+    "3m_rolling": 164.9,
+    "sgd_money_market_pct": 1.3258,
+    "sensitivity": [
+      {
+        "myr_leg": "3M MTB (used)",
+        "myr_pct": 2.98,
+        "sgd_leg": "20-day avg SORA (used)",
+        "sgd_pct": 1.33,
+        "hedge_cost_bp": 164.87,
+        "hedged_pickup_7y_bp": 10.73
+      },
+      {
+        "myr_leg": "3M MTB (used)",
+        "myr_pct": 2.98,
+        "sgd_leg": "SGS 6M T-bill (original)",
+        "sgd_pct": 1.91,
+        "hedge_cost_bp": 106.49,
+        "hedged_pickup_7y_bp": 69.11
+      },
+      {
+        "myr_leg": "MYOR (O/N)",
+        "myr_pct": 2.75,
+        "sgd_leg": "20-day avg SORA (used)",
+        "sgd_pct": 1.33,
+        "hedge_cost_bp": 141.95,
+        "hedged_pickup_7y_bp": 33.65
+      },
+      {
+        "myr_leg": "MYOR (O/N)",
+        "myr_pct": 2.75,
+        "sgd_leg": "SGS 6M T-bill (original)",
+        "sgd_pct": 1.91,
+        "hedge_cost_bp": 83.6,
+        "hedged_pickup_7y_bp": 92.0
+      }
+    ]
   },
   "nelson_siegel": {
     "MGS": {
-      "lambda": 3.68,
+      "lambda": 3.64,
       "beta_pct": [
-        4.559,
-        -1.651,
-        0.001
+        4.537,
+        -1.624,
+        -0.002
       ],
-      "rmse_bp": 3.65
+      "rmse_bp": 3.62
     },
     "SGS": {
       "lambda": 1.56,
@@ -35,7 +69,7 @@
   "trades": {
     "Primary: MGS 5s10s steepener": {
       "net_dv01_rm": 0.0,
-      "carry_roll_3m_rm": 35194.0,
+      "carry_roll_3m_rm": 33235.0,
       "net_cash_rm": 9836037.0,
       "legs": [
         {
@@ -53,15 +87,15 @@
       ]
     },
     "Alternative: FX-hedged MGS 7Y vs SGS 7Y": {
-      "net_dv01_rm": -396.2,
-      "carry_roll_3m_rm": 25688.0,
+      "net_dv01_rm": -394.1,
+      "carry_roll_3m_rm": 9373.0,
       "net_cash_rm": 0.0,
       "legs": [
         {
           "bond": "MGS 7Y",
           "notional": 10000000.0,
-          "yield_pct": 3.88,
-          "dv01": 6078.76
+          "yield_pct": 3.87,
+          "dv01": 6080.91
         },
         {
           "bond": "SGS 7Y",
@@ -195,13 +229,34 @@
       "time_pct": 11.144,
       "avg_move_bp": 1.111,
       "avg_days": 26.643
+    },
+    "latest_pair": {
+      "pair": "June 2031 / July 2035",
+      "start": "2026-02-27",
+      "end": "2026-10-29",
+      "n_obs": 165,
+      "mean_bp": 21.364,
+      "sd_bp": 3.563,
+      "z": -0.102,
+      "share_ge_target_pct": 6.667,
+      "share_le_stop_pct": 6.061,
+      "current_pair": "June 2031 / October 2036",
+      "current_pair_obs": 3,
+      "live_setup": {
+        "n": 77,
+        "target_pct": 37.662,
+        "stop_pct": 62.338,
+        "time_pct": 0.0,
+        "avg_move_bp": -0.481,
+        "avg_days": 30.299
+      }
     }
   },
   "live_trade": {
     "entry_bp": 21.0,
     "target_bp": 28.0,
     "stop_bp": 16.0,
-    "ns_fair_bp": 33.55,
+    "ns_fair_bp": 32.98,
     "reward_bp": 7.0,
     "risk_bp": 5.0,
     "reward_risk": 1.4,
@@ -209,40 +264,64 @@
     "pnl_at_target_rm": 57674.17,
     "pnl_at_stop_rm": -41195.84,
     "breakeven_hit_pct": 41.67,
-    "carry_roll_3m_rm": 35194.05,
-    "carry_roll_3m_bp": 4.27,
-    "target_plus_carry_rm": 92868.22
+    "carry_roll_3m_rm": 33234.94,
+    "carry_roll_3m_bp": 4.03,
+    "target_plus_carry_rm": 90909.11
   },
   "expected_pnl_rm": {
     "Primary: MGS 5s10s steepener": {
       "mpc_day": 2422.0,
-      "total_3m": 37616.0
+      "total_3m": 35657.0
     },
     "Alternative: FX-hedged MGS 7Y vs SGS 7Y": {
-      "mpc_day": -4927.0,
-      "total_3m": 20761.0
+      "mpc_day": -4930.0,
+      "total_3m": 4444.0
     }
   },
   "post_mpc_mtm_rm": {
     "2026-11-03": {
       "mgs_5s10s_bp": 21.0,
       "primary_total": 0.0,
-      "alt_total": -19196.0
+      "alt_total": -19446.0
     },
     "2026-11-04": {
       "mgs_5s10s_bp": 23.0,
       "primary_total": 16623.0,
-      "alt_total": 2958.0
+      "alt_total": 1494.0
     },
     "2026-11-05": {
       "mgs_5s10s_bp": 22.0,
       "primary_total": 8482.0,
-      "alt_total": -496.0
+      "alt_total": -2482.0
     },
     "2026-11-06": {
       "mgs_5s10s_bp": 19.0,
       "primary_total": -16205.0,
-      "alt_total": -31150.0
+      "alt_total": -33706.0
+    }
+  },
+  "outcome_primary": {
+    "target_bp": 28.0,
+    "stop_bp": 16.0,
+    "reason": "target",
+    "exit_date": "2026-11-20",
+    "exit_bp": 29.0,
+    "min_bp_before_exit": 19.0,
+    "min_bp_date": "2026-11-06",
+    "stop_touched": false,
+    "last_date": "2026-12-08",
+    "last_bp": 28.0,
+    "pnl_rm": {
+      "as published (10Y 3.90%)": {
+        "entry_bp": 23.0,
+        "exit_bp": 29.0,
+        "pnl_total": 51885.0
+      },
+      "at the 3 Nov close (10Y 3.88%)": {
+        "entry_bp": 21.0,
+        "exit_bp": 29.0,
+        "pnl_total": 68347.0
+      }
     }
   }
 }

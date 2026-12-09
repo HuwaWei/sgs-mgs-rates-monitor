@@ -87,9 +87,10 @@ def test_alt_carry_is_hedged_yield_difference(res):
 def test_headline_levels(res):
     lv = res["levels"]
     assert lv["mgs_5s10s_bp"] == pytest.approx(22)
-    assert lv["mgs_2s10s_bp"] == pytest.approx(60)
+    assert lv["mgs_2s10s_bp"] == pytest.approx(59)          # end-of-day FMIP matrix: 3.89 - 3.30
     assert lv["mgs_5s10s_benchmark_bp"] == pytest.approx(21)
-    assert res["hedge_3m"] * 1e4 == pytest.approx(106.5, abs=0.1)
+    # hedge cost = (2.98 - 1.325825) / (1 + 0.01325825 x 0.25) = 1.654175 / 1.0033146 = 1.648710% p.a.
+    assert res["hedge_3m"] * 1e4 == pytest.approx(164.87, abs=0.01)
 
 
 def test_primary_trade_positive_3m_in_all_scenarios(res):
@@ -199,8 +200,53 @@ def test_same_date_check_moves_spreads_by_a_few_bp(res):
     # SGS on 3 Nov (same date as MGS) was 2-4bp lower than on 30 Oct, so spreads are 2-4bp wider.
     s = res["xmkt_same_date"].set_index("tenor")
     assert ((s.spread_diff_bp >= 1.99) & (s.spread_diff_bp <= 4.01)).all()
-    assert s.spread_same_date_bp[7] == pytest.approx(179.6, abs=0.05)         # 3.88 - (2.00 + 0.4 x 0.21)
-    assert s.hedged_pickup_same_date_bp[7] == pytest.approx(72.1, abs=0.1)   # less (2.98 - 1.90) / 1.00475
+    assert s.spread_same_date_bp[7] == pytest.approx(178.6, abs=0.05)         # 3.87 - (2.00 + 0.4 x 0.21)
+    assert s.hedged_pickup_same_date_bp[7] == pytest.approx(13.73, abs=0.01)  # less the 164.87bp hedge cost
+
+
+def test_sgd_money_market_rate_hand_computed():
+    # The 20 SORA prints published by 3 Nov 2026 (value dates 6 Oct - 2 Nov), from MAS:
+    prints = [1.3484, 1.3152, 1.2510, 1.2985, 1.1680, 1.2028, 1.0846, 1.2331, 1.3594, 1.3849,
+              1.3243, 1.4716, 1.5224, 1.5161, 1.5166, 1.2834, 1.0519, 1.0571, 1.5070, 1.5526]
+    # Value date 2 Nov (1.4160) is published on 3 Nov, so it is in; 6 Oct is the 20th print back.
+    prints = prints[1:] + [1.4160]
+    from src.data import sgd_mm_rate
+    assert sgd_mm_rate("2026-11-03") * 100 == pytest.approx(sum(prints) / 20, abs=1e-9)
+    assert sum(prints) / 20 == pytest.approx(1.325825, abs=1e-6)
+
+
+def test_hedge_sensitivity_reproduces_the_original_bill_based_figure(res):
+    h = res["hedge_sensitivity"].set_index(["myr_leg", "sgd_leg"])
+    orig = h.loc[("3M MTB (used)", "SGS 6M T-bill (original)")]
+    assert orig.hedge_cost_bp == pytest.approx(106.49, abs=0.01)     # (2.98 - 1.91) / 1.004775
+    used = h.loc[("3M MTB (used)", "20-day avg SORA (used)")]
+    assert used.hedged_pickup_7y_bp == pytest.approx(res["levels"]["hedged_mgs7_vs_sgs7_bp"])
+    # every combination with the SORA-based SGD leg gives a much smaller pickup than the original
+    assert (h.xs("20-day avg SORA (used)", level="sgd_leg").hedged_pickup_7y_bp < 35).all()
+
+
+def test_latest_benchmark_pair_odds(res):
+    lp = res["history"]["latest_pair"]
+    assert lp["pair"] == "June 2031 / July 2035" and lp["n_obs"] == 165
+    assert lp["current_pair_obs"] == 3                     # 10Y switched to October 2036 on 30 Oct 2026
+    assert abs(lp["z"]) < 0.2                              # 21bp entry ~ the pair's mean: no dislocation
+    assert lp["live_setup"]["target_pct"] < res["live_trade"]["breakeven_hit_pct"]
+
+
+def test_outcome_target_reached_without_touching_stop(res):
+    from src.outcome import run_outcome
+    oc = run_outcome(res)
+    assert oc["reason"] == "target" and oc["exit_date"] == "2026-11-20" and oc["exit_bp"] == pytest.approx(29)
+    assert oc["min_bp_before_exit"] == pytest.approx(19) and not oc["stop_touched"]
+    pnl = oc["pnl"].set_index("entry")
+    dv01 = res["live_trade"]["dv01_rm"]
+    close = pnl.loc["at the 3 Nov close (10Y 3.88%)"]
+    # 5Y 3.67 -> 3.53 (-14bp, long) and 10Y 3.88 -> 3.82 (-6bp, short): about +8bp x DV01 before carry
+    assert close.pnl_5y_leg == pytest.approx(14 * dv01, rel=0.02)
+    assert close.pnl_10y_leg == pytest.approx(-6 * dv01, rel=0.02)
+    # as published, the short 10Y leg was entered 2bp higher: 2bp x DV01 less
+    pub = pnl.loc["as published (10Y 3.90%)"]
+    assert close.pnl_total - pub.pnl_total == pytest.approx(2 * dv01, rel=0.02)
 
 
 def test_post_mpc_mark_to_market(res):

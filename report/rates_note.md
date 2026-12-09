@@ -1,6 +1,6 @@
 ---
 title: "SGD vs MYR Rates: Positioning into the 5 Nov 2026 BNM MPC"
-subtitle: "Rates strategy note | Huwa Jia Wei | 3 Nov 2026 | MGS levels BNM FMIP 3 Nov; SGS levels MAS 30 Oct"
+subtitle: "Rates strategy note | Huwa Jia Wei | 3 Nov 2026 | MGS levels BNM FMIP 3 Nov; SGS levels MAS 30 Oct | Corrected 9 Dec 2026: errata at the end"
 ---
 
 ## Summary
@@ -124,3 +124,9 @@ The steepener is the cleaner trade: its target is backed by three years of histo
 For a bank holding MGS/GII as Level 1 HQLA, the same analysis argues for concentrating the liquidity buffer in the 4–7Y belly rather than the 10Y. At the same DV01, the belly earns 6–8bp of carry + roll per quarter versus 2.8bp, and it holds the cheapest points on the curve. The constraint is the FVOCI mark: in the hike scenario, a RM1b 10Y book (~RM0.82m/bp) loses ~RM4m of OCI on a 5bp move, straight through CET1. Rotating 10Y holdings into the belly at matched DV01 keeps NII carry and lowers ΔEVE under an IRRBB steepener shock. For an SGD-based treasury with surplus MYR liquidity, the hedged pickup argues for holding short-to-belly MGS rather than interbank placements, with the FX hedge booked in the banking book and the NDF/onshore basis monitored.
 
 <p class="fn">Levels re-based on 14 Nov 2026 to the final 3 Nov FMIP closes (10Y 3.88%, first captured intraday at 3.90%; entry 21bp, was 23bp). Sources: BNM FMIP (MGS and AAA YTM matrix, MGS benchmark yields, MY T-bills, MYOR, KL USD/MYR reference rate; 3 Nov 2026; daily MGS benchmark closes and MTB, 1 Nov 2023–3 Nov 2026); AsianBondsOnline (5s10s cross-check); BNM auction results (MGS 4/2026); BNM Monetary Policy Statements; MAS Daily SGS Prices (30 Oct 2026) and Monetary Policy Statements; FOMC statements (16 Sep and 28 Oct 2026); US Treasury par yield curve; Kenanga Research via Business Today (foreign flows, week to 23 Oct); The Edge and Bernama (house views, 3 Nov). The S$NEER slope level is a market estimate. Curve analytics are a single-date snapshot; only 5s10s has history; par yields linearly interpolated; no MYR IRS or OIS data. Scenario curve shifts are explicit assumptions (data/mpc_scenarios.csv). Not investment advice.</p>
+
+::: {.errata}
+### Errata and outcome (added 9 Dec 2026)
+
+\(1) The FX hedge used the SGS 6M T-bill (1.91%) as the SGD rate. SGD money-market rates were lower (20-day average SORA 1.33%), so the 3M hedge costs 164.9bp, not 106.5bp, and the hedged pickup is lower by 58bp at every tenor: about **+11bp at 7Y, not +70bp**. The alternative trade does not stand. (2) On BNM's end-of-day par curve the primary's 3M carry + roll is +RM33.2k (+4.0bp), not +RM35.2k; 10Y richness is –9.3bp and the NS fair 5s10s 33.0bp. (3) Pooled history overstated the bracket odds: within the latest benchmark pair the target came first in 38% of windows. **Outcome:** the steepener closed at 29bp on 20 Nov, through its 28bp target, without touching the stop. Details: README, "Outcome" and "Corrections".
+:::
