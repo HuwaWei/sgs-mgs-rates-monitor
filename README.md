@@ -183,7 +183,7 @@ Full revaluation on the pitch notionals ([`output/tables/outcome_primary.csv`](o
 
 ## Corrections (9 Dec 2026)
 
-A review on 9 Dec found the issues below. The code, tables, charts and this README now carry the corrected figures. The [trade pitch](report/trade_pitch.pdf) and [rates note](report/rates_note.pdf) of 3 Nov are kept as written, with an errata box at the top.
+A review on 9 Dec found the issues below. The code, tables, charts and this README now carry the corrected figures. The [trade pitch](report/trade_pitch.pdf) and [rates note](report/rates_note.pdf) of 3 Nov are kept as written, with an errata page at the end.
 
 | # | Issue | Correction | Effect |
 |---|---|---|---|
