@@ -139,7 +139,7 @@ SGS–MGS spreads at matched tenors, with the FX-hedged pickup for an SGD invest
 - **The target and stop come from the distribution:**
   - The target, 28bp, is $\bar s + \hat\sigma_s$; 5s10s was at or above it on 18% of days.
   - The stop, 16bp, is unchanged; 5s10s was at or below it on 3.7% of days.
-  - Risk/reward is 7bp to make for 5bp to risk (1.4x), so the trade needs a hit rate of 42% before carry. The 3M carry + roll (+4.0bp, +RM33.2k) is worth 58% of the move to target and is larger than the average historical spread move (+2.5bp, below). That is why we call it a carry trade.
+  - Risk/reward is 7bp to make for 5bp to risk (1.4x), so the trade needs a hit rate of 42% before carry. As first published at 23bp, the same 28bp target and 16bp stop risked 7bp to make 5bp (0.7x), which needs a 58% hit rate before carry; the re-base improved the ratio after the event. The 3M carry + roll (+4.0bp, +RM33.2k) is worth 58% of the move to target and is larger than the average historical spread move (+2.5bp, below). That is why we call it a carry trade.
 - **The live bracket on history:** we entered on every day with 5s10s between 19 and 23bp (313 overlapping cases), with exits at +7bp / –5bp from entry (the 21 / 28 / 16bp bracket) or after 3M.
   - Target hit first: **55%**. Stop hit first: 33%. Time exit: 12%.
   - Average time to exit: 30 trading days. Average move: +2.5bp before carry.
@@ -178,6 +178,8 @@ Daily FMIP benchmark closes after the pitch are in [`data/mgs_closes_after_pitch
 | At the 3 Nov close (10Y 3.88%) | 21 | 29 | +115.7k | –49.6k | +2.2k | **+68.3k** |
 
 Full revaluation on the pitch notionals ([`output/tables/outcome_primary.csv`](output/tables/outcome_primary.csv)), plus 17 days of carry; bond ageing is ignored. Most of the gain came from the 5Y leg: the belly rallied 14bp while the 10Y fell 6–8bp. That is the bull steepening the pitch's cut scenario described, without a cut. The history check above puts the odds of this outcome nearer 40% than the 55% the pooled history suggested. 5s10s closed at 28bp on 8 Dec.
+
+**Right trade, partly wrong reason.** The pitch's catalyst was foreign selling landing on the 10Y, based on one week of outflows (RM3.7b, week to 23 Oct). Over October as a whole foreign holdings of Malaysian bonds rose RM7.2bn to RM325.5bn ([NST, Nov 2026](https://www.nst.com.my/business/corporate/2026/11/1574882/foreign-buying-lifts-bond-holdings-rm72bil-rm3255bil)), and the 10Y rallied rather than sold off (3.88% to 3.82% by 20 Nov). The steepener paid because the 5Y rallied 14bp (3.67% to 3.53%), not because the 10Y cheapened. One week of flows was too thin a base for the catalyst.
 
 ## Corrections (9 Dec 2026)
 
